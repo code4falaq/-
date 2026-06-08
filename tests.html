@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبارات مَنارة</title>
+    <link rel="stylesheet" href="https://code.jquery.com/qunit/qunit-2.20.1.css">
+</head>
+<body>
+    <div id="qunit"></div>
+    <div id="qunit-fixture"></div>
+
+    <script src="https://code.jquery.com/qunit/qunit-2.20.1.js"></script>
+    <script>
+        // --- دوال مساعدة مستنسخة من app.js للاختبار ---
+        function kebabToCamel(str) {
+            return str.replace(/-./g, x => x[1].toUpperCase());
+        }
+
+        function camelToKebab(str) {
+            return str.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`);
+        }
+
+        function escapeHtml(text) {
+            if (typeof text !== "string") return text;
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        const DEFAULT_STATE = {
+            projectTitle: "",
+            teamMembers: "",
+            academicIds: "",
+            deliveryDate: "",
+            startDate: "",
+            implementationCountry: "",
+            projDesc: "",
+            projVision: "",
+            projMission: ""
+        };
+
+        // --- QUnit Tests ---
+        QUnit.module("kebabToCamel");
+        QUnit.test("تحويل kebab-case إلى camelCase", assert => {
+            assert.equal(kebabToCamel("project-title"), "projectTitle");
+            assert.equal(kebabToCamel("delivery-date"), "deliveryDate");
+            assert.equal(kebabToCamel("team-members"), "teamMembers");
+            assert.equal(kebabToCamel("academic-ids"), "academicIds");
+            assert.equal(kebabToCamel("implementation-country"), "implementationCountry");
+            assert.equal(kebabToCamel("single"), "single");
+            assert.equal(kebabToCamel(""), "");
+        });
+
+        QUnit.module("camelToKebab");
+        QUnit.test("تحويل camelCase إلى kebab-case", assert => {
+            assert.equal(camelToKebab("projectTitle"), "project-title");
+            assert.equal(camelToKebab("deliveryDate"), "delivery-date");
+            assert.equal(camelToKebab("teamMembers"), "team-members");
+            assert.equal(camelToKebab("academicIds"), "academic-ids");
+            assert.equal(camelToKebab("implementationCountry"), "implementation-country");
+            assert.equal(camelToKebab("single"), "single");
+            assert.equal(camelToKebab(""), "");
+        });
+
+        QUnit.module("escapeHtml");
+        QUnit.test("هروب رموز HTML", assert => {
+            assert.equal(escapeHtml('<script>alert("xss")</script>'), '&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;');
+            assert.equal(escapeHtml("hello & goodbye"), "hello &amp; goodbye");
+            assert.equal(escapeHtml("safe text"), "safe text");
+            assert.equal(escapeHtml(""), "");
+            assert.equal(escapeHtml(42), 42);
+            assert.equal(escapeHtml(null), null);
+        });
+
+        QUnit.module("DEFAULT_STATE");
+        QUnit.test("يحتوي على المفاتيح الأساسية", assert => {
+            const requiredKeys = [
+                "projectTitle", "teamMembers", "academicIds",
+                "deliveryDate", "startDate", "implementationCountry",
+                "projDesc", "projVision", "projMission"
+            ];
+            requiredKeys.forEach(key => {
+                assert.true(key in DEFAULT_STATE, `المفتاح "${key}" موجود في DEFAULT_STATE`);
+            });
+        });
+
+        QUnit.test("القيم الابتدائية كلها فارغة", assert => {
+            Object.entries(DEFAULT_STATE).forEach(([key, value]) => {
+                assert.equal(value, "", `${key} قيمته الابتدائية ""`);
+            });
+        });
+
+        QUnit.module("State Conversion Roundtrip");
+        QUnit.test("تحويل ذهابا وإيابا للـ state keys", assert => {
+            const keys = Object.keys(DEFAULT_STATE);
+            keys.forEach(key => {
+                const kebab = camelToKebab(key);
+                const camel = kebabToCamel(kebab);
+                assert.equal(camel, key, `${key} -> ${kebab} -> ${camel}`);
+            });
+        });
+    </script>
+</body>
+</html>

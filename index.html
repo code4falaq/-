@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مَنارة | أداة صياغة وتوثيق المشاريع الريادية</title>
+    <!-- Google Fonts: Tajawal for headings & body, Amiri for premium traditional print styling -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="مَنارة">
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        
+        <!-- Header / Actions Area -->
+        <header class="app-header no-print">
+            <div class="header-logo">
+                <span class="logo-icon">✨</span>
+                <h1>مَنارة</h1>
+                <span class="logo-subtitle">أداة صياغة وتوثيق المشاريع</span>
+            </div>
+            <div class="header-actions">
+                <button id="btn-demo" class="btn btn-secondary" title="تعبئة بيانات افتراضية لتجربة الأداة">📋 ملء نموذج تجريبي</button>
+                <div class="file-input-wrapper">
+                    <button class="btn btn-secondary">📥 استيراد مشروع (JSON)</button>
+                    <input type="file" id="file-import" accept=".json" />
+                </div>
+                <button id="btn-export-json" class="btn btn-secondary">💾 حفظ المسودة (JSON)</button>
+                <button id="btn-export-md" class="btn btn-secondary">📝 تصدير Markdown</button>
+                <button id="btn-print" class="btn btn-primary">🖨️ طباعة وتصدير PDF</button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Right Pane: Interactive Wizard (Input Form) -->
+            <section class="wizard-pane no-print">
+                <!-- Stepper Progress -->
+                <div class="stepper-progress">
+                    <div class="progress-bar" id="progress-bar" style="width: 16.66%;"></div>
+                    <div class="steps-indicators">
+                        <div class="step-indicator active" data-step="1" title="صفحة الغلاف">١</div>
+                        <div class="step-indicator" data-step="2" title="الملخص والثغر">٢</div>
+                        <div class="step-indicator" data-step="3" title="التعريف بالمشروع">٣</div>
+                        <div class="step-indicator" data-step="4" title="الخطة والتنفيذ">٤</div>
+                        <div class="step-indicator" data-step="5" title="الشركاء والاحتياجات">٥</div>
+                        <div class="step-indicator" data-step="6" title="المخاطر والمراجعة">٦</div>
+                    </div>
+                </div>
+
+                <!-- Form Wizard container -->
+                <form id="wizard-form" autocomplete="off" onsubmit="event.preventDefault();">
+                    
+                    <!-- Step 1: Cover Page & Metadata -->
+                    <div class="wizard-step active" data-step="1">
+                        <h2>1. صفحة الغلاف والبيانات الأساسية</h2>
+                        <p class="step-description">أدخل معلومات المشروع الأساسية لتظهر بشكل رسمي ومنسق على غلاف المقترح.</p>
+                        
+                        <div class="form-group">
+                            <label for="project-title">عنوان المشروع <span class="required">*</span></label>
+                            <input type="text" id="project-title" class="form-control" placeholder="مثال: مشروع سد ثغور التقنية في تحفيظ القرآن" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="team-members">أسماء الأعضاء / الطلاب <span class="required">*</span></label>
+                            <textarea id="team-members" class="form-control" rows="3" placeholder="كل اسم في سطر منفصل" required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="academic-ids">الأرقام الأكاديمية لكل طالب <span class="required">*</span></label>
+                            <textarea id="academic-ids" class="form-control" rows="3" placeholder="كل رقم أكاديمي في سطر منفصل (بالترتيب مع الأسماء)" required></textarea>
+                        </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="delivery-date">تاريخ تسليم المشروع</label>
+                                    <input type="text" id="delivery-date" class="form-control" placeholder="مثال: 1447/12/20 هـ أو يونيو 2026 م">
+                                </div>
+                                <div class="form-group">
+                                    <label for="start-date">تاريخ بدء تنفيذ المشروع</label>
+                                    <input type="text" id="start-date" class="form-control" placeholder="مثال: ذو القعدة 1447 هـ">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="implementation-country">بلد تنفيذ المشروع</label>
+                                <input type="text" id="implementation-country" class="form-control" placeholder="مثال: المملكة العربية السعودية">
+                            </div>
+                        </div>
+
+                    <!-- Step 2: Summary & Reasons for Frontier (Thagr) -->
+                    <div class="wizard-step" data-step="2">
+                        <h2>2. ملخص المشروع وأسباب اختيار الثغر</h2>
+                        
+                        <h3 class="section-subheading">ملخص المشروع</h3>
+                        <div class="form-group">
+                            <label for="proj-desc">الوصف الإجمالي للمشروع وفكرته <span class="required">*</span></label>
+                            <textarea id="proj-desc" class="form-control" rows="3" placeholder="اشرح فكرة المشروع الأساسية والحلول التي يقدمها باختصار..." required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="proj-problems">المشكلات التي يعالجها المشروع</label>
+                            <textarea id="proj-problems" class="form-control" rows="2" placeholder="ما هي الفجوة أو العقبات الحالية التي يأتي المشروع لحلها؟"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="proj-importance">أهمية المشروع وأثره</label>
+                            <textarea id="proj-importance" class="form-control" rows="2" placeholder="لماذا يعد هذا المشروع مهماً في الوقت الحالي؟"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="proj-target-brief">الفئة المستهدفة (إجمالاً)</label>
+                            <input type="text" id="proj-target-brief" class="form-control" placeholder="مثال: طلاب الجامعات، المشرفون التربويون، عموم المجتمع...">
+                        </div>
+                        <div class="form-group">
+                            <label for="proj-means-brief">الوسيلة المتبعة لتنفيذه</label>
+                            <input type="text" id="proj-means-brief" class="form-control" placeholder="مثال: بناء منصة ويب تفاعلية، عقد ورش عمل تدريبية...">
+                        </div>
+                        <div class="form-group">
+                            <label for="proj-fruits-brief">الثمرات المتوقعة (إجمالاً)</label>
+                            <textarea id="proj-fruits-brief" class="form-control" rows="2" placeholder="ما هي النتائج المرجوة التي ستتحقق بانتهاء المشروع؟"></textarea>
+                        </div>
+
+                        <h3 class="section-subheading">أسباب اختيار الثغر (Frontier)</h3>
+                        <div class="form-group">
+                            <label for="reasons-self">1. الأسباب الذاتية والشخصية</label>
+                            <textarea id="reasons-self" class="form-control" rows="2" placeholder="الدوافع الشخصية، الخبرات المتوفرة لدى الفريق، الشغف بالثغر..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="reasons-divine">2. الفرص المعينة (بفضل الله سبحانه وتعالى)</label>
+                            <textarea id="reasons-divine" class="form-control" rows="2" placeholder="ما هي التسهيلات الإلهية، البيئة المواتية، العلاقات أو الأدوات المتاحة؟"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="reasons-factual">3. أ. الأسباب الموضوعية (من جهة الواقع)</label>
+                            <textarea id="reasons-factual" class="form-control" rows="2" placeholder="ما هي الاحتياجات الواقعية، النقص الملحوظ، الأرقام والإحصاءات؟"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="reasons-sharia">3. ب. الأسباب الموضوعية (من جهة الشرع)</label>
+                            <textarea id="reasons-sharia" class="form-control" rows="2" placeholder="الأدلة الشرعية، وجوب سد هذا الثغر كفرض كفاية، توجيهات العلماء..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="reasons-feasibility">4. لماذا ترى المشروع قابلاً للتنفيذ على أرض الواقع؟</label>
+                            <textarea id="reasons-feasibility" class="form-control" rows="2" placeholder="الجدوى الفنية، بساطة المتطلبات الأولية، توفر الموارد البشرية الأساسية..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Project Content Definition -->
+                    <div class="wizard-step" data-step="3">
+                        <h2>3. التعريف بمحتوى المشروع تفصيلاً</h2>
+                        
+                        <div class="form-group">
+                            <label for="proj-vision">رؤية المشروع <span class="required">*</span></label>
+                            <input type="text" id="proj-vision" class="form-control" placeholder="الوضع المستقبلي الطموح للمشروع (جملة واحدة ملهمة)" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="proj-mission">رسالة المشروع <span class="required">*</span></label>
+                            <textarea id="proj-mission" class="form-control" rows="2" placeholder="ماذا نفعل، لمن، وكيف؟" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="proj-values">القيم الحاكمة للمشروع <span class="required">*</span></label>
+                            <input type="text" id="proj-values" class="form-control" placeholder="مثل: الإخلاص، الجودة، العمل بروح الفريق، الموثوقية" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="proj-target-detailed">الفئة المستهدفة بالتفصيل</label>
+                            <textarea id="proj-target-detailed" class="form-control" rows="2" placeholder="تحديد الشرائح المستهدفة، خصائصهم الديموغرافية، وأعدادهم التقريبية..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="proj-duration">مدة المشروع الإجمالية</label>
+                            <input type="text" id="proj-duration" class="form-control" placeholder="مثال: 6 أشهر، سنة كاملة...">
+                        </div>
+                        <div class="form-group">
+                            <label for="proj-goals">أهداف المشروع التفصيلية <span class="required">*</span></label>
+                            <textarea id="proj-goals" class="form-control" rows="4" placeholder="اكتب الأهداف التفصيلية المحددة والقابلة للقياس (كل هدف في سطر منفصل)" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="proj-phases-timeline">مدة التنفيذ (المرحلية وبعيدة الأمد - إن وجد)</label>
+                            <textarea id="proj-phases-timeline" class="form-control" rows="2" placeholder="المدى الزمني للمراحل الحالية والتوسعات المستقبلية للمشروع..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="proj-current-state">الشكل الحالي للمشروع</label>
+                            <textarea id="proj-current-state" class="form-control" rows="2" placeholder="هل هو مجرد فكرة؟ مسودة تصميم؟ نموذج أولي جاهز للتشغيل؟"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Work Plan & Implementation -->
+                    <div class="wizard-step" data-step="4">
+                        <h2>4. الخطة والتنفيذ</h2>
+                        
+                        <div class="form-group">
+                            <label for="impl-phases">مراحل التنفيذ الأساسية</label>
+                            <textarea id="impl-phases" class="form-control" rows="2" placeholder="مثال: 1. الإعداد والتخطيط، 2. التصميم والتطوير، 3. الإطلاق التجريبي، 4. التقييم والتعميم..."></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="impl-workplan">خطة العمل وبيان الآليات</label>
+                            <textarea id="impl-workplan" class="form-control" rows="2" placeholder="تفصيل لأساليب العمل، كيفية توزيع المهام، والأدوات المستخدمة..."></textarea>
+                        </div>
+
+                        <h3 class="section-subheading">الخطة التشغيلية (الهدف الاستراتيجي)</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="op-strat-goal">الهدف الاستراتيجي</label>
+                                <input type="text" id="op-strat-goal" class="form-control" placeholder="مثال: أتمتة عمليات تسجيل وتقييم الحلقات">
+                            </div>
+                            <div class="form-group">
+                                <label for="op-initiative">البرنامج / المبادرة</label>
+                                <input type="text" id="op-initiative" class="form-control" placeholder="مثال: تطوير منصة تواصل ذكية">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="op-owner">المسؤول عن البرنامج</label>
+                                <input type="text" id="op-owner" class="form-control" placeholder="مثال: مسؤول التقنية بالفريق">
+                            </div>
+                            <div class="form-group">
+                                <label for="op-timeline">زمن التنفيذ</label>
+                                <input type="text" id="op-timeline" class="form-control" placeholder="مثال: الربع الأول من عام 1447 هـ">
+                            </div>
+                        </div>
+
+                        <h3 class="section-subheading">الأهداف التشغيلية والمرحلية</h3>
+                        <p class="table-helper-text">املأ الجدول التالي بالخطوات التنفيذية اللازمة. يمكنك إضافة الأسطر ديناميكياً.</p>
+                        
+                        <div class="table-container">
+                            <table id="tbl-milestones" class="interactive-table">
+                                <thead>
+                                    <tr>
+                                        <th>الأهداف المرحلية</th>
+                                        <th>الوسائل</th>
+                                        <th>المسؤول</th>
+                                        <th>الزمن</th>
+                                        <th>المتطلبات</th>
+                                        <th style="width: 40px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Dynamic rows go here -->
+                                </tbody>
+                            </table>
+                            <button type="button" id="btn-add-milestone" class="btn btn-secondary btn-sm">+ إضافة هدف مرحلي</button>
+                        </div>
+
+                        <h3 class="section-subheading">الهيكل التنظيمي والرقابي</h3>
+                        <div class="form-group">
+                            <label for="mgmt-leadership">القيادة</label>
+                            <textarea id="mgmt-leadership" class="form-control" rows="2" placeholder="من الذي يتولى قيادة وإدارة المشروع واتخاذ القرارات العليا؟"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="mgmt-organization">التنظيم</label>
+                            <textarea id="mgmt-organization" class="form-control" rows="2" placeholder="آليات التواصل بين الفريق، تنظيم الملفات، وهيكلية العمل..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="mgmt-monitoring">الرقابة</label>
+                            <textarea id="mgmt-monitoring" class="form-control" rows="2" placeholder="كيفية قياس تقدم العمل، التحقق من جودة المخرجات، وضمان الالتزام بالوقت..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="mgmt-tasks-clarity">توضيح المهام والزمن والمسؤوليات</label>
+                            <textarea id="mgmt-tasks-clarity" class="form-control" rows="2" placeholder="تفصيل إضافي لتوزيع الأدوار ومسؤولية كل عضو بالفريق..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Step 5: Similar Projects & Requirements -->
+                    <div class="wizard-step" data-step="5">
+                        <h2>5. المشاريع المشابهة ومتطلبات المشروع</h2>
+                        
+                        <h3 class="section-subheading">الإخوة المشابهون (دراسة مقارنة)</h3>
+                        <div class="form-group">
+                            <label for="similar-projects">مشاريع مشابهة في نفس الثغر</label>
+                            <textarea id="similar-projects" class="form-control" rows="2" placeholder="اذكر أسماء المبادرات أو التطبيقات أو الحلول الموجودة مسبقاً..."></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="similar-strengths">جوانب القوة لديهم</label>
+                                <textarea id="similar-strengths" class="form-control" rows="2" placeholder="ما الذي يميزهم ويجعلهم ناجحين؟"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="similar-weaknesses">جوانب الضعف لديهم</label>
+                                <textarea id="similar-weaknesses" class="form-control" rows="2" placeholder="ما هي الثغرات والقصور في حلولهم؟"></textarea>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="similar-value-add">ما هي القيمة المضافة لمشروعك الخاص؟</label>
+                            <textarea id="similar-value-add" class="form-control" rows="2" placeholder="ما الجديد والمميز الذي تقدمه ويفوق ما يطرحه المنافسون؟"></textarea>
+                        </div>
+
+                        <h3 class="section-subheading">متطلبات المشروع (الاستعداد الذاتي)</h3>
+                        <div class="form-group">
+                            <label for="req-in-itself">متطلبات المشروع في ذاته</label>
+                            <textarea id="req-in-itself" class="form-control" rows="2" placeholder="المواصفات الجوهرية والخصائص التقنية واللوجستية للمشروع..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="req-personal">المتطلبات الشخصية للفريق</label>
+                            <textarea id="req-personal" class="form-control" rows="2" placeholder="المهارات الفنية، العلوم الشرعية، أو الخبرات الإدارية المطلوبة منكم..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="req-personal-gap">كيفية سد المتطلبات الشخصية الناقصة</label>
+                            <textarea id="req-personal-gap" class="form-control" rows="2" placeholder="كيف ستتعلمون المهارات الناقصة؟ هل بالاستعانة بمستشارين، دورات، أم تطوير ذاتي؟"></textarea>
+                        </div>
+
+                        <h3 class="section-subheading">متطلبات تنفيذ المشروع (اللوجستية)</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="exec-req-material">1. متطلبات مادية</label>
+                                <textarea id="exec-req-material" class="form-control" rows="2" placeholder="أجهزة، اشتراكات برمجية، تمويل مالي، سيرفرات..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="exec-req-operational">2. متطلبات عملية تشغيلية</label>
+                                <textarea id="exec-req-operational" class="form-control" rows="2" placeholder="تصاريح، مقرات عمل، أدوات تواصل، قنوات نشر..."></textarea>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="exec-req-team">3. فريق العمل</label>
+                                <textarea id="exec-req-team" class="form-control" rows="2" placeholder="عدد المطورين، المصممين، المراجعين العلميين، والمديرين..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="exec-req-other">4. أخرى</label>
+                                <textarea id="exec-req-other" class="form-control" rows="2" placeholder="أي متطلبات أو احتياجات إضافية لم تُذكر..."></textarea>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="exec-req-gap-fill">كيفية سد متطلبات التنفيذ اللوجستية</label>
+                            <textarea id="exec-req-gap-fill" class="form-control" rows="2" placeholder="خطة الفريق لتأمين المتطلبات المادية وفريق العمل والتشغيل..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Step 6: Risks, Review & Appendices -->
+                    <div class="wizard-step" data-step="6">
+                        <h2>6. العوائق والمراجعة والخاتمة</h2>
+                        
+                        <h3 class="section-subheading">العوائق المتوقعة وحلولها</h3>
+                        <p class="table-helper-text">حدد المخاطر أو العوائق التي قد تواجه المشروع والحلول البديلة للتعامل معها.</p>
+                        
+                        <div class="table-container">
+                            <table id="tbl-obstacles" class="interactive-table">
+                                <thead>
+                                    <tr>
+                                        <th>العائق المتوقع</th>
+                                        <th>الحل المقترح / البديل</th>
+                                        <th style="width: 40px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Dynamic rows go here -->
+                                </tbody>
+                            </table>
+                            <button type="button" id="btn-add-obstacle" class="btn btn-secondary btn-sm">+ إضافة عائق</button>
+                        </div>
+
+                        <h3 class="section-subheading">المراجعة والتحسين المستمر</h3>
+                        <div class="form-group">
+                            <label for="review-method">كيف ومتى ستراجع نتائج المشروع وطرق العمل والأداء؟</label>
+                            <textarea id="review-method" class="form-control" rows="2" placeholder="مثال: اجتماعات دورية نصف شهرية لتقييم المخرجات مقابل الجدول الزمني..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="review-kpis">ما هي أهم مؤشرات الأداء (KPIs) لنجاح المشروع؟</label>
+                            <textarea id="review-kpis" class="form-control" rows="2" placeholder="مثال: عدد المستخدمين النشطين، سرعة استجابة النظام، نسبة الأخطاء المصلحة..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="review-development">كيف ستطور المشروع بناءً على نتائج المراجعة؟</label>
+                            <textarea id="review-development" class="form-control" rows="2" placeholder="آليات دمج تغذية المستخدمين الراجعة وتعديل الخطة التشغيلية بناءً عليها..."></textarea>
+                        </div>
+
+                        <h3 class="section-subheading">الملاحق والخاتمة</h3>
+                        <div class="form-group">
+                            <label for="appendix-content">الملحق (اختياري)</label>
+                            <textarea id="appendix-content" class="form-control" rows="3" placeholder="مواد داعمة، نماذج أعمال سابقة، جداول تفصيلية، استبانات، روابط مفيدة..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="conclusion-text">الخاتمة <span class="required">*</span></label>
+                            <textarea id="conclusion-text" class="form-control" rows="3" placeholder="اكتب خاتمة رسمية ودعوة ملخصة لدعم المشروع وتنفيذه..." required></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Wizard Navigation Buttons -->
+                    <div class="wizard-navigation">
+                        <button type="button" id="btn-prev" class="btn btn-secondary" style="display: none;">السابق</button>
+                        <button type="button" id="btn-next" class="btn btn-primary">التالي</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Left Pane: Live Printable Preview (A4 Paper Canvas) -->
+            <section class="preview-pane" id="preview-pane">
+                <div class="preview-toolbar no-print">
+                    <span>📄 معاينة المستند المطبوع (A4)</span>
+                    <span class="preview-status" id="preview-status">محفوظ تلقائياً</span>
+                </div>
+                
+                <div class="preview-scroll-wrapper">
+                    <div class="a4-document" id="a4-document">
+                        
+                        <!-- Dynamic content rendered by JS -->
+                        <!-- Page 1: Cover Page -->
+                        <article class="print-page cover-page" id="pv-page-cover">
+                            <div class="cover-basmalah">بسم الله الرحمن الرحيم</div>
+                            <div class="cover-main">
+                                <h1 class="cover-title" id="pv-title">عنوان المشروع الافتراضي</h1>
+                                <div class="cover-divider"></div>
+                                <h2 class="cover-subtitle">وثيقة مقترح مشروع ريادي</h2>
+                            </div>
+                            <div class="cover-metadata">
+                                <div class="meta-section">
+                                    <h3 class="meta-label">إعداد الأعضاء:</h3>
+                                    <ul class="meta-list" id="pv-members">
+                                        <li>اسم الطالب الأول</li>
+                                        <li>اسم الطالب الثاني</li>
+                                    </ul>
+                                </div>
+                                <div class="meta-section">
+                                    <h3 class="meta-label">الأرقام الأكاديمية:</h3>
+                                    <ul class="meta-list" id="pv-academic-ids">
+                                        <li>000000000</li>
+                                        <li>000000000</li>
+                                    </ul>
+                                </div>
+                                <div class="meta-dates">
+                                    <div class="date-item">
+                                        <span class="date-label">تاريخ التسليم:</span>
+                                        <span class="date-value" id="pv-delivery-date">--</span>
+                                    </div>
+                                    <div class="date-item">
+                                        <span class="date-label">بدء التنفيذ:</span>
+                                        <span class="date-value" id="pv-start-date">--</span>
+                                    </div>
+                                    <div class="date-item">
+                                        <span class="date-label">بلد التنفيذ:</span>
+                                        <span class="date-value" id="pv-implementation-country">--</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Page 2: Summary & Rationale -->
+                        <article class="print-page text-page" id="pv-page-summary">
+                            <h2 class="section-title">1. ملخص المشروع</h2>
+                            <div class="section-content">
+                                <div class="summary-box" id="pv-desc">
+                                    الوصف الإجمالي للمشروع وفكرته...
+                                </div>
+                                
+                                <h3 class="subsection-title">المشكلات التي يعالجها المشروع:</h3>
+                                <p id="pv-problems" class="paragraph-text">--</p>
+                                
+                                <h3 class="subsection-title">أهمية المشروع وأثره:</h3>
+                                <p id="pv-importance" class="paragraph-text">--</p>
+                                
+                                <div class="summary-metadata-grid">
+                                    <div>
+                                        <strong>الفئة المستهدفة:</strong>
+                                        <span id="pv-target-brief">--</span>
+                                    </div>
+                                    <div>
+                                        <strong>الوسيلة المتبعة:</strong>
+                                        <span id="pv-means-brief">--</span>
+                                    </div>
+                                </div>
+                                
+                                <h3 class="subsection-title">الثمرات المتوقعة (إجمالاً):</h3>
+                                <p id="pv-fruits-brief" class="paragraph-text">--</p>
+                            </div>
+                        </article>
+
+                        <!-- Page 3: Rationale (Reasons for Thagr) -->
+                        <article class="print-page text-page" id="pv-page-reasons">
+                            <h2 class="section-title">2. أسباب اختيار الثغر (ثغر المشروع)</h2>
+                            <div class="section-content">
+                                <h3 class="subsection-title">1. الأسباب الذاتية والشخصية:</h3>
+                                <p id="pv-reasons-self" class="paragraph-text">--</p>
+
+                                <h3 class="subsection-title">2. الفرص المعينة (بفضل الله سبحانه وتعالى):</h3>
+                                <p id="pv-reasons-divine" class="paragraph-text">--</p>
+
+                                <h3 class="subsection-title">3. الأسباب الموضوعية المتصلة بالثغر:</h3>
+                                <div class="sub-sub-section">
+                                    <h4>أ. من جهة الواقع:</h4>
+                                    <p id="pv-reasons-factual" class="paragraph-text">--</p>
+                                </div>
+                                <div class="sub-sub-section">
+                                    <h4>ب. من جهة الشرع:</h4>
+                                    <p id="pv-reasons-sharia" class="paragraph-text">--</p>
+                                </div>
+
+                                <h3 class="subsection-title">4. قابلية تنفيذ المشروع على أرض الواقع:</h3>
+                                <p id="pv-reasons-feasibility" class="paragraph-text">--</p>
+                            </div>
+                        </article>
+
+                        <!-- Page 4: Detailed Content Definition -->
+                        <article class="print-page text-page" id="pv-page-content-details">
+                            <h2 class="section-title">3. التعريف بمحتوى المشروع تفصيلاً</h2>
+                            <div class="section-content">
+                                <div class="strategic-statements-grid">
+                                    <div class="statement-item">
+                                        <span class="statement-label">الرؤية</span>
+                                        <p id="pv-vision" class="statement-value">--</p>
+                                    </div>
+                                    <div class="statement-item">
+                                        <span class="statement-label">الرسالة</span>
+                                        <p id="pv-mission" class="statement-value">--</p>
+                                    </div>
+                                    <div class="statement-item">
+                                        <span class="statement-label">القيم الحاكمة</span>
+                                        <p id="pv-values" class="statement-value">--</p>
+                                    </div>
+                                </div>
+
+                                <h3 class="subsection-title">الفئة المستهدفة بالتفصيل:</h3>
+                                <p id="pv-target-detailed" class="paragraph-text">--</p>
+
+                                <div class="meta-row">
+                                    <strong>المدة الإجمالية للمشروع:</strong>
+                                    <span id="pv-duration">--</span>
+                                </div>
+
+                                <h3 class="subsection-title">أهداف المشروع التفصيلية:</h3>
+                                <ul id="pv-goals" class="bullet-list">
+                                    <!-- Dynamic list of goals -->
+                                </ul>
+
+                                <h3 class="subsection-title">خطة وجدولة التنفيذ (المراحل الزمنية):</h3>
+                                <p id="pv-phases-timeline" class="paragraph-text">--</p>
+
+                                <h3 class="subsection-title">الشكل الحالي للمشروع:</h3>
+                                <p id="pv-current-state" class="paragraph-text">--</p>
+                            </div>
+                        </article>
+
+                        <!-- Page 5: Work Plan & Operations -->
+                        <article class="print-page text-page" id="pv-page-execution">
+                            <h2 class="section-title">4. الخطة والتنفيذ</h2>
+                            <div class="section-content">
+                                <h3 class="subsection-title">مراحل التنفيذ الأساسية:</h3>
+                                <p id="pv-impl-phases" class="paragraph-text">--</p>
+
+                                <h3 class="subsection-title">خطة العمل وبيان الآليات:</h3>
+                                <p id="pv-impl-workplan" class="paragraph-text">--</p>
+
+                                <h3 class="subsection-title">الخطة التشغيلية (الهدف الاستراتيجي الأول)</h3>
+                                <table class="print-table compact-table">
+                                    <tbody>
+                                        <tr>
+                                            <th style="width: 30%;">الهدف الاستراتيجي</th>
+                                            <td id="pv-op-strat-goal">--</td>
+                                        </tr>
+                                        <tr>
+                                            <th>البرنامج / المبادرة</th>
+                                            <td id="pv-op-initiative">--</td>
+                                        </tr>
+                                        <tr>
+                                            <th>المسؤول عن البرنامج</th>
+                                            <td id="pv-op-owner">--</td>
+                                        </tr>
+                                        <tr>
+                                            <th>زمن التنفيذ</th>
+                                            <td id="pv-op-timeline">--</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <h3 class="subsection-title" style="margin-top: 25px;">الأهداف التشغيلية والمرحلية</h3>
+                                <table class="print-table" id="pv-tbl-milestones">
+                                    <thead>
+                                        <tr>
+                                            <th>الأهداف المرحلية</th>
+                                            <th>الوسائل</th>
+                                            <th>المسؤول عن التنفيذ</th>
+                                            <th>زمن التنفيذ</th>
+                                            <th>متطلبات التنفيذ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Dynamic rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </article>
+
+                        <!-- Page 6: Management & Operations -->
+                        <article class="print-page text-page" id="pv-page-management">
+                            <h2 class="section-title">5. التنظيم الإداري والرقابة</h2>
+                            <div class="section-content">
+                                <h3 class="subsection-title">القيادة واتخاذ القرار:</h3>
+                                <p id="pv-mgmt-leadership" class="paragraph-text">--</p>
+
+                                <h3 class="subsection-title">الجانب التنظيمي:</h3>
+                                <p id="pv-mgmt-organization" class="paragraph-text">--</p>
+
+                                <h3 class="subsection-title">الجانب الرقابي وقياس الجودة:</h3>
+                                <p id="pv-mgmt-monitoring" class="paragraph-text">--</p>
+
+                                <h3 class="subsection-title">توضيح المهام وتوزيع المسؤوليات والأزمنة:</h3>
+                                <p id="pv-mgmt-tasks-clarity" class="paragraph-text">--</p>
+                            </div>
+                        </article>
+
+                        <!-- Page 7: Similar Projects & Requirements -->
+                        <article class="print-page text-page" id="pv-page-similar-reqs">
+                            <h2 class="section-title">6. المشاريع المشابهة ومتطلبات المشروع</h2>
+                            <div class="section-content">
+                                <h3 class="subsection-title">الإخوة المشابهون (دراسة مقارنة)</h3>
+                                <p><strong>مشاريع مشابهة في نفس الثغر:</strong> <span id="pv-similar-projects">--</span></p>
+                                
+                                <table class="print-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 50%;">جوانب القوة لديهم</th>
+                                            <th style="width: 50%;">جوانب الضعف لديهم</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td id="pv-similar-strengths" style="vertical-align: top;">--</td>
+                                            <td id="pv-similar-weaknesses" style="vertical-align: top;">--</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <div class="value-add-box" style="margin-top: 15px;">
+                                    <strong>القيمة المضافة لمشروعك الخاص:</strong>
+                                    <p id="pv-similar-value-add" style="margin-top: 5px;">--</p>
+                                </div>
+
+                                <h3 class="subsection-title" style="margin-top: 25px;">متطلبات المشروع (الاستعداد الذاتي)</h3>
+                                <ul>
+                                    <li><strong>المشروع في ذاته:</strong> <span id="pv-req-in-itself">--</span></li>
+                                    <li><strong>المتطلبات الشخصية للفريق:</strong> <span id="pv-req-personal">--</span></li>
+                                    <li><strong>كيفية سد الاحتياج الشخصي:</strong> <span id="pv-req-personal-gap">--</span></li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <!-- Page 8: Implementation Requirements & Obstacles -->
+                        <article class="print-page text-page" id="pv-page-requirements-obstacles">
+                            <h2 class="section-title">7. متطلبات التنفيذ والعوائق المتوقعة</h2>
+                            <div class="section-content">
+                                <h3 class="subsection-title">متطلبات تنفيذ المشروع اللوجستية:</h3>
+                                <table class="print-table compact-table">
+                                    <tbody>
+                                        <tr>
+                                            <th style="width: 30%;">المتطلبات المادية</th>
+                                            <td id="pv-exec-req-material">--</td>
+                                        </tr>
+                                        <tr>
+                                            <th>المتطلبات العملية</th>
+                                            <td id="pv-exec-req-operational">--</td>
+                                        </tr>
+                                        <tr>
+                                            <th>فريق العمل</th>
+                                            <td id="pv-exec-req-team">--</td>
+                                        </tr>
+                                        <tr>
+                                            <th>أخرى</th>
+                                            <td id="pv-exec-req-other">--</td>
+                                        </tr>
+                                        <tr>
+                                            <th>كيفية سد الاحتياجات</th>
+                                            <td id="pv-exec-req-gap-fill">--</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <h3 class="subsection-title" style="margin-top: 30px;">العوائق المتوقعة وحلولها البديلة</h3>
+                                <table class="print-table" id="pv-tbl-obstacles">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 50%;">العائق المتوقع</th>
+                                            <th style="width: 50%;">الحل المقترح / البديل للتعامل معه</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Dynamic rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </article>
+
+                        <!-- Page 9: Review, Appendix & Conclusion -->
+                        <article class="print-page text-page" id="pv-page-review-appendix">
+                            <h2 class="section-title">8. المراجعة، الملحق والخاتمة</h2>
+                            <div class="section-content">
+                                <h3 class="subsection-title">آلية المراجعة والتحسين والقياس:</h3>
+                                <ul>
+                                    <li><strong>كيفية وتوقيت المراجعة للأداء:</strong> <span id="pv-review-method">--</span></li>
+                                    <li><strong>أهم مؤشرات نجاح المشروع (KPIs):</strong> <span id="pv-review-kpis">--</span></li>
+                                    <li><strong>خطة التطوير والتحسين المستمر:</strong> <span id="pv-review-development">--</span></li>
+                                </ul>
+
+                                <div class="appendix-section" id="pv-appendix-area" style="display: none;">
+                                    <h3 class="subsection-title" style="margin-top: 25px;">الملحق والمواد الداعمة (اختياري)</h3>
+                                    <div id="pv-appendix-content" class="appendix-box">
+                                        <!-- Appendix text -->
+                                    </div>
+                                </div>
+
+                                <div class="conclusion-section" style="margin-top: 35px;">
+                                    <h3 class="conclusion-title">الخاتمة</h3>
+                                    <p id="pv-conclusion" class="conclusion-text">--</p>
+                                </div>
+                            </div>
+                        </article>
+
+                    </div>
+                </div>
+            </section>
+            
+        </main>
+    </div>
+
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js');
+        }
+    </script>
+
+    <!-- Script loading -->
+    <script src="app.js"></script>
+</body>
+</html>
